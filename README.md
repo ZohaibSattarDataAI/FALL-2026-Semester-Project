@@ -1,221 +1,235 @@
 # Dynamic Adaptive Regression (DAR)
 ### An Adaptive Regression System for Sales Forecasting
 
-**Robotics Semester Project**
+<p align="center">
+  <strong>Robotics Semester Project · Machine Learning · Graph Neural Networks · Reinforcement Learning</strong>
+</p>
 
-Dynamic Adaptive Regression (DAR) is a research-oriented sales forecasting system designed to learn continuously as new sales observations arrive. Instead of relying on one fixed regression model, DAR combines adaptive regression, pattern memory, GraphSAGE-based graph learning, and a Q-learning controller to decide how its predictions should be updated over time.
-
-The project explores whether relationships between similar sales series and reinforcement-learning-driven adaptation can improve forecasting under changing demand patterns and concept drift.
-
-> **Project scope:** The dataset is synthetic and contains 50 retail time series. The seven Jupyter notebooks serve as the experiment record, while reusable implementations are organized in `src/`.
+<p align="center">
+  A research-oriented sales forecasting system that combines adaptive regression, pattern memory, GraphSAGE-based graph learning, and a Q-learning controller to study how forecasting models respond to changing retail demand.
+</p>
 
 ---
 
-## Project information
+## Table of Contents
+
+- [Project Overview](#project-overview)
+- [Project Information](#project-information)
+- [Project Team](#project-team)
+- [System Architecture](#system-architecture)
+- [Project Visualizations](#project-visualizations)
+- [Dataset](#dataset)
+- [System Components](#system-components)
+- [Experimental Setup](#experimental-setup)
+- [Results and Performance](#results-and-performance)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Running the Dashboard](#running-the-dashboard)
+- [Running the Notebooks](#running-the-notebooks)
+- [Using the Python Modules](#using-the-python-modules)
+- [Testing](#testing)
+- [Limitations and Future Work](#limitations-and-future-work)
+- [Technologies](#technologies)
+- [Acknowledgements](#acknowledgements)
+
+---
+
+## Project Overview
+
+**Dynamic Adaptive Regression (DAR)** is a research-oriented machine learning system designed to forecast sales across multiple retail time series while studying how models can adapt to changing demand behaviour.
+
+Traditional regression models generally learn a fixed relationship between input features and a target variable. Retail demand, however, can change due to promotions, holidays, recurring seasonal behaviour, sudden increases or decreases, and concept drift.
+
+DAR explores an adaptive approach in which the forecasting system:
+
+1. Maintains an online regression model for each sales series.
+2. Uses pattern memory to obtain useful information from historically similar series.
+3. Builds a graph connecting similar sales series.
+4. Uses GraphSAGE to learn an embedding for each series from its graph neighbourhood.
+5. Uses a Q-learning controller to select a model adaptation action.
+6. Predicts incoming sales, observes the actual value, evaluates the error, and updates or retains the model.
+
+### Key Features
+
+- **Adaptive Regression:** Maintains and updates an online regression model for each sales series.
+- **Pattern Memory:** Reuses information from series with similar historical patterns.
+- **Graph Neural Networks:** Uses GraphSAGE to learn representations of relationships between sales series.
+- **Concept Drift Analysis:** Supports the analysis of changing demand behaviour.
+- **Q-Learning Controller:** Selects among adaptation actions based on the current forecasting state.
+- **Online Learning:** Follows a sequential predict-observe-update workflow.
+- **Interactive Dashboard:** Presents saved predictions, metrics, and experimental comparisons.
+
+---
+
+## Project Information
 
 | Field | Details |
 |---|---|
-| Project title | Dynamic Adaptive Regression (DAR) |
-| Project type | Robotics Semester Project |
+| Project Title | Dynamic Adaptive Regression (DAR) |
+| Project Type | Robotics Semester Project |
 | Domain | Machine Learning, Adaptive Systems, Sales Forecasting |
-| Dataset | Synthetic multi-series retail sales dataset |
-| Dataset size | 50,000 rows |
-| Number of series | 50 (10 stores × 5 products) |
-| Main technologies | Python, Jupyter Notebook, GraphSAGE, Q-learning, Regression |
-| Project supervisor | Mr. Muzammil ur Rehman |
-| Institution / Department | The Islamia University of Bahawalpur, Artificial Intelligence |
-| Semester / Academic year | 7th, 2023-2027 |
+| Dataset | Synthetic Multi-Series Retail Sales Dataset |
+| Dataset Size | 50,000 rows |
+| Number of Series | 50 (10 stores × 5 products) |
+| Main Technologies | Python, Jupyter Notebook, GraphSAGE, Q-Learning, Regression |
+| Supervisor | Mr. Muzammil ur Rehman |
+| Institution | The Islamia University of Bahawalpur |
+| Department | Artificial Intelligence |
+| Semester / Academic Year | 7th, 2023–2027 |
 
-### Project members
+---
 
-| No. | Student name | Registration / Roll number | Contribution |
+## Project Team
+
+This project was developed collaboratively by six students from the Department of Artificial Intelligence, The Islamia University of Bahawalpur.
+
+| No. | Student Name | Registration / Roll Number | Contribution |
 |---:|---|---|---|
-| 1 | Zohaib Sattar | f23barin1m01229 | Group leader; developed the complete DAR system. |
+| 1 | Zohaib Sattar | f23barin1m01229 | Group leader; developed the DAR system. |
 | 2 | Noor ul Ain | f23barin1m01xxx | Developed the Gradio dashboard. |
 | 3 | Afifa Khan | f23barin1m01xxx | Dataset analysis and exploratory data analysis. |
 | 4 | Rukhshan Shahid | f23barin1m01061 | Baseline model research and performance evaluation. |
 | 5 | Abdul Hadi | f23barin1m01xxx | GraphSAGE research and graph component testing. |
-| 6 | Muhammad Hanzla | f23barin1m01089 | Q-learning research, experiment analysis and documentation. |
+| 6 | Muhammad Hanzla | f23barin1m01089 | Q-learning research, experiment analysis, and documentation. |
+
+> **Before publishing:** Replace the masked registration numbers (`xxx`) with the confirmed registration numbers.
 
 ---
 
-## Project summary
+## System Architecture
 
-Traditional regression models generally learn a fixed relationship between input features and a target variable. However, retail demand can change because of promotions, holidays, recurring weekly or annual patterns, sudden increases or decreases, and other shifts in sales behaviour.
+DAR combines graph representations, pattern memory, adaptive regression, and reinforcement learning in a feedback-based forecasting workflow.
 
-DAR investigates an adaptive approach in which the forecasting system:
-
-1. Maintains an online regression model for each sales series.
-2. Uses pattern memory to obtain a starting point from historically similar series.
-3. Builds a graph connecting similar sales series.
-4. Uses GraphSAGE to learn an embedding for each series from its graph neighbourhood.
-5. Uses a Q-learning controller to select an adaptation action.
-6. Predicts incoming sales, observes the actual value, evaluates the error, and updates the model.
-
-The intended feedback loop is:
-
-```text
-Historical Sales Data
-        |
-        v
-Data Preprocessing & Feature Engineering
-        |
-        v
-Series Graph Construction
-        |
-        v
-GraphSAGE Embeddings ------> Pattern Memory
-        |                         |
-        +------------+------------+
-                     |
-                     v
-             Adaptive Regression
-                     |
-                     v
-              Sales Prediction
-                     |
-                     v
-             Observe Actual Sales
-                     |
-                     v
-              Calculate Error
-                     |
-                     v
-             Q-Learning Controller
-                     |
-                     v
-             Select Adaptation Action
-                     |
-                     +------> Update / Retain Model
+```mermaid
+flowchart TD
+    A[Historical Sales Data] --> B[Preprocessing and Feature Engineering]
+    B --> C[Series Graph Construction]
+    C --> D[GraphSAGE]
+    D --> E[Node Embeddings]
+    E --> F[Pattern Memory]
+    F --> G[Adaptive Regression]
+    G --> H[Sales Prediction]
+    H --> I[Observe Actual Sales]
+    I --> J[Calculate Prediction Error]
+    J --> K[Q-Learning Controller]
+    K --> L[Select Adaptation Action]
+    L --> M{Decision}
+    M -->|Keep or Delay| G
+    M -->|Update or Switch| G
 ```
 
-The system is evaluated against traditional regression baselines and DAR ablation variants to understand which components contribute to forecasting performance.
-
-## Objectives
-
-- Develop an adaptive regression approach for multiple retail sales series.
-- Explore online learning as new sales observations become available.
-- Identify similarities between sales series through graph construction.
-- Generate series representations using GraphSAGE.
-- Use pattern memory to transfer useful information between similar series.
-- Apply Q-learning to select model adaptation actions.
-- Evaluate forecasting performance using regression metrics and ablation experiments.
-- Study model behaviour when sales patterns change over time.
-
-## System components
-
-| Component | Purpose |
-|---|---|
-| Adaptive regression | Maintains and updates an online regression model for each series. |
-| Pattern memory | Reuses information from series with similar historical patterns. |
-| Graph construction | Connects similar sales series into a graph. |
-| GraphSAGE | Learns a 32-dimensional embedding for each series using neighbouring nodes. |
-| Concept drift | Supports the handling and analysis of changing sales behaviour. |
-| Q-learning controller | Selects among seven actions to control model adaptation. |
-| Evaluation | Measures forecasting performance and compares models. |
-| Visualization and dashboard | Presents predictions, metrics, and experiment results. |
-
-### Adaptation workflow
+### Adaptation Workflow
 
 At each prediction step, DAR follows a prequential workflow:
 
 1. Generate a prediction using the current model.
 2. Receive the actual sales observation.
 3. Calculate the prediction error.
-4. Evaluate the current state and choose an action through the controller.
+4. Evaluate the current state and select an action through the controller.
 5. Retain or adapt the model according to the selected action.
 6. Continue to the next observation.
 
-The controller has 162 states and seven available actions. Its action set includes retaining the current model, updating, switching models, and delaying adaptation.
+The controller has **162 states** and **seven available actions**.
 
 ---
 
-## Dataset overview
+## Project Visualizations
+
+The following charts are generated from the project's experiments and illustrate the dataset, graph representations, sales behaviour, and adaptation decisions.
+
+### 1. GraphSAGE Node Embeddings
+
+PCA-based two-dimensional projection of the 50 sales-series embeddings, coloured according to their pattern types.
+
+![GNN node embeddings coloured by pattern type](images/gnn_node_embeddings.webp)
+
+### 2. Sales Units Distribution
+
+Distribution of daily sales units across the synthetic retail dataset.
+
+![Sales units distribution](images/sales_units_distribution.webp)
+
+### 3. Sales Trends Over Time
+
+Daily mean and total sales aggregated across all 50 retail series, together with their respective 30-day rolling averages.
+
+![Daily mean and total sales trends](images/sales_trends_over_time.webp)
+
+### 4. Q-Learning Controller Decisions
+
+Distribution of actions selected by the Q-learning controller during the test experiment.
+
+![Q-learning controller action distribution](images/q_learning_actions_distribution.webp)
+
+### 5. Adaptive Regression Timeline
+
+Actual sales compared with DAR predictions for a sample series labelled `S10_P05` with the `temp_demand_shock` pattern. The lower plot shows the adaptation actions executed over time.
+
+![DAR prediction and adaptation action timeline](images/dar_adaptation_timeline.webp)
+
+---
+
+## Dataset
 
 The project uses the checked-in synthetic dataset:
 
 `data/adaptive_regression_sales_50000.csv`
 
-| Dataset property | Value |
+| Dataset Property | Value |
 |---|---:|
-| Total rows | 50,000 |
+| Total Rows | 50,000 |
 | Columns | 30 |
-| Retail series | 50 |
+| Retail Series | 50 |
 | Stores | 10 |
-| Products per store | 5 |
-| Days per series | 1,000 |
-| Date range | 1 January 2023 – 26 September 2025 |
-| Missing values | 0 |
-| Duplicate rows | 0 |
-| Target variable | `sales_units` |
-| Mean sales | 123 |
-| Median sales | 112 |
-| Maximum sales | 616 |
-| Pattern types | 14 |
+| Products per Store | 5 |
+| Days per Series | 1,000 |
+| Date Range | 1 January 2023 – 26 September 2025 |
+| Missing Values | 0 |
+| Duplicate Rows | 0 |
+| Target Variable | `sales_units` |
+| Mean Sales | 123 |
+| Median Sales | 112 |
+| Maximum Sales | 616 |
+| Pattern Types | 14 |
 
-The data represents multiple retail demand patterns, including holiday, promotion, recurring weekly/annual, sudden increase, sudden decrease, and drift-related behaviour.
+The dataset represents multiple retail demand patterns, including holiday-driven, promotion-driven, recurring weekly and annual patterns, sudden increases and decreases, stable seasonal behaviour, and drift-related behaviour.
 
-The dataset is synthetic and is intended for research and software experimentation. It should not be interpreted as real-world retail sales data.
-
-## Project structure
-
-```text
-DAR_Project/
-├── app.py
-├── data/
-│   └── adaptive_regression_sales_50000.csv
-├── notebooks/
-│   ├── 01_dataset_analysis.ipynb
-│   ├── 02_eda.ipynb
-│   ├── 03_baseline_models.ipynb
-│   ├── 04_gnn_module.ipynb
-│   ├── 05_q_learning_controller.ipynb
-│   ├── 06_adaptive_regression.ipynb
-│   └── 07_complete_dar_experiments.ipynb
-├── src/
-│   ├── __init__.py
-│   ├── preprocessing.py
-│   ├── feature_engineering.py
-│   ├── graph_builder.py
-│   ├── gnn_model.py
-│   ├── concept_drift.py
-│   ├── pattern_memory.py
-│   ├── q_learning_controller.py
-│   ├── adaptive_regression.py
-│   ├── dashboard.py
-│   ├── online_learning.py
-│   ├── evaluation.py
-│   └── visualization.py
-├── models/
-│   ├── gnn/
-│   ├── reinforcement_learning/
-│   └── regression/
-├── artifacts/
-│   ├── graphs/
-│   ├── embeddings/
-│   ├── pattern_memory/
-│   ├── scalers/
-│   └── encoders/
-├── results/
-│   ├── metrics/
-│   ├── predictions/
-│   ├── plots/
-│   └── experiments/
-├── configs/
-├── tests/
-├── requirements.txt
-└── README.md
-```
-
-The graph checkpoint is stored in `models/gnn/`, the Q-table in `models/reinforcement_learning/`, and the preprocessing bundle in `artifacts/scalers/`. Saved summaries, predictions, plots, and experiment traces are grouped under `results/`.
-
-Existing notebook paths such as `artifacts/03_predictions.npz` remain available as compatibility hard links to the organized files.
+> **Dataset note:** The data is synthetic and intended for research and software experimentation. It should not be interpreted as real-world retail sales data.
 
 ---
 
-## Experimental setup
+## System Components
+
+| Component | Purpose |
+|---|---|
+| Adaptive Regression | Maintains and updates an online regression model for each series. |
+| Pattern Memory | Reuses information from historically similar sales series. |
+| Graph Construction | Connects similar sales series into a graph. |
+| GraphSAGE | Learns a 32-dimensional embedding for each series using neighbouring nodes. |
+| Concept Drift | Supports the handling and analysis of changing sales behaviour. |
+| Q-Learning Controller | Selects among seven actions to control model adaptation. |
+| Evaluation | Measures forecasting performance and compares model variants. |
+| Visualization and Dashboard | Presents predictions, metrics, and experiment results. |
+
+### Q-Learning Actions
+
+The controller's action set includes:
+
+1. `keep_current`
+2. `update_coefficients`
+3. `adjust_slope_intercept`
+4. `update_local_region`
+5. `change_fitting_strategy`
+6. `pattern_specific_model`
+7. `delay_learning`
+
+---
+
+## Experimental Setup
 
 The dataset is split chronologically to preserve the time-series forecasting setting.
+
+### Data Split
 
 | Split | Rows | Percentage |
 |---|---:|---:|
@@ -226,9 +240,7 @@ The dataset is split chronologically to preserve the time-series forecasting set
 
 The split is performed in time order per series. DAR uses prequential prediction on the test stream: it predicts an observation before using the newly observed actual value for subsequent adaptation.
 
-### Evaluation metrics
-
-The project reports regression metrics including:
+### Evaluation Metrics
 
 - **RMSE (Root Mean Squared Error):** Measures the square root of average squared prediction errors. Lower is better.
 - **MAE (Mean Absolute Error):** Measures the average absolute difference between predictions and actual values. Lower is better.
@@ -236,11 +248,11 @@ The project reports regression metrics including:
 
 ---
 
-## Results and performance
+## Results and Performance
 
-The following results are taken from the project's experiment presentation and saved experiment summary.
+The reported experiments compare traditional regression baselines, online learning, DAR, and DAR ablation variants.
 
-### Baseline model comparison
+### 1. Baseline Model Comparison
 
 Gradient Boosting achieved the lowest test RMSE among the reported traditional and online baselines.
 
@@ -255,19 +267,7 @@ Gradient Boosting achieved the lowest test RMSE among the reported traditional a
 | Linear Regression | 22.24 |
 | Polynomial Regression | 22.94 |
 
-#### Baseline RMSE graph
-
-Lower RMSE indicates better predictive performance.
-
-```mermaid
-xychart-beta
-    title "Baseline model comparison — Test RMSE"
-    x-axis ["GB", "RF", "XGB", "Lasso", "Ridge", "Online", "Linear", "Poly"]
-    y-axis "RMSE" 0 --> 25
-    bar [18.84, 20.18, 20.42, 21.69, 21.69, 22.15, 22.24, 22.94]
-```
-
-### DAR and ablation comparison
+### 2. DAR and Ablation Comparison
 
 Ablation experiments compare the full system with versions in which selected components are removed.
 
@@ -282,60 +282,37 @@ Ablation experiments compare the full system with versions in which selected com
 | DAR without GNN | 27.04 |
 | Full DAR | 33.32 |
 
-#### DAR ablation RMSE graph
-
-```mermaid
-xychart-beta
-    title "DAR component comparison — Test RMSE"
-    x-axis ["GB", "No Q", "RF", "XGB", "Online", "No Pattern", "No GNN", "Full DAR"]
-    y-axis "RMSE" 0 --> 35
-    bar [18.84, 19.05, 20.18, 20.42, 22.15, 22.40, 27.04, 33.32]
-```
-
 The DAR version without Q-learning achieved an RMSE of 19.05, close to the Gradient Boosting baseline at 18.84. The full DAR configuration achieved an RMSE of 33.32, indicating that combining all components did not improve overall test performance in the current experiment.
 
-### Graph learning results
+### 3. Graph Learning Results
 
-| Graph property | Result |
+| Graph Property | Result |
 |---|---:|
 | Nodes | 50 |
-| Directed edges | 850 |
-| Average degree | 17 |
-| Pattern classes | 14 |
-| Input features per series | 99 |
-| Embedding dimensions | 32 |
-| Reported training-node classification accuracy | 100% |
+| Directed Edges | 850 |
+| Average Degree | 17 |
+| Pattern Classes | 14 |
+| Input Features per Series | 99 |
+| Embedding Dimensions | 32 |
+| Reported Training-Node Classification Accuracy | 100% |
 
 Each node represents one sales series. Similar series are connected to neighbouring nodes, and GraphSAGE generates a 32-dimensional embedding for each series.
 
-**Important:** The reported 100% accuracy applies to the 50 nodes used for training. It is not evidence of generalization to unseen series.
+> **Important:** The reported 100% accuracy applies to the 50 nodes used for training. It is not evidence of generalization to unseen series.
 
-### Pattern-level findings
+### 4. Pattern-Level Findings
 
-The presentation reports that DAR outperformed the online linear comparison on five of the fourteen pattern types, with error reductions of up to 32%. It performed worse on the other nine patterns, with the largest difficulties reported for sudden decrease and drift patterns.
-
-For the five pattern categories shown in the presentation, the reported MAE values are:
+The experiments report that DAR outperformed the online linear comparison on five of the fourteen pattern types, with error reductions of up to 32%. It performed worse on the other nine patterns, with the largest difficulties reported for sudden decrease and drift patterns.
 
 | Pattern | DAR MAE | Online Linear MAE |
 |---|---:|---:|
 | Holiday | 8.35 | 12.11 |
 | Promotion | 15.85 | 23.19 |
-| Weekly / annual | 8.76 | 12.04 |
-| Sudden increase | 8.68 | 10.26 |
+| Weekly / Annual | 8.76 | 12.04 |
+| Sudden Increase | 8.68 | 10.26 |
 | Rare | 8.83 | 9.14 |
 
-```mermaid
-xychart-beta
-    title "Pattern-level MAE comparison"
-    x-axis ["Holiday", "Promotion", "Weekly/annual", "Sudden increase", "Rare"]
-    y-axis "MAE" 0 --> 25
-    bar [8.35, 15.85, 8.76, 8.68, 8.83]
-    bar [12.11, 23.19, 12.04, 10.26, 9.14]
-```
-
-The first bar series represents DAR and the second represents Online Linear. Lower MAE is better.
-
-### Key findings
+### Key Findings
 
 **What worked**
 
@@ -348,69 +325,157 @@ The first bar series represents DAR and the second represents Online Linear. Low
 - Full DAR achieved a higher error than the best baseline.
 - The controller, pattern model, and GNN did not produce a beneficial combined result in the current configuration.
 - Sudden decrease and drift patterns remain challenging.
-- The controller was trained on test-period errors, which introduces test-data leakage and means the full DAR result should not be treated as an unbiased final test evaluation.
-
-**Future improvements**
-
-1. Train and tune the Q-learning controller using training and validation data, not test-period errors.
-2. Review and redesign the controller reward function.
-3. Add safeguards to prevent harmful model switching.
-4. Evaluate GNN embeddings on genuinely unseen series or a suitable held-out setup.
-5. Re-run the final test evaluation after all model and controller decisions are fixed.
-6. Investigate why individual components and their combination behave differently across pattern types.
+- The controller was trained on test-period errors, which introduces test-data leakage. The full DAR result should therefore not be treated as an unbiased final test evaluation.
 
 ---
 
-## Setup
+## Project Structure
 
-Use Python 3.10 or newer. From the project root:
+```text
+DAR_Project/
+├── app.py
+├── README.md
+├── requirements.txt
+│
+├── data/
+│   └── adaptive_regression_sales_50000.csv
+│
+├── images/
+│   ├── gnn_node_embeddings.webp
+│   ├── sales_units_distribution.webp
+│   ├── sales_trends_over_time.webp
+│   ├── q_learning_actions_distribution.webp
+│   └── dar_adaptation_timeline.webp
+│
+├── notebooks/
+│   ├── 01_dataset_analysis.ipynb
+│   ├── 02_eda.ipynb
+│   ├── 03_baseline_models.ipynb
+│   ├── 04_gnn_module.ipynb
+│   ├── 05_q_learning_controller.ipynb
+│   ├── 06_adaptive_regression.ipynb
+│   └── 07_complete_dar_experiments.ipynb
+│
+├── src/
+│   ├── __init__.py
+│   ├── preprocessing.py
+│   ├── feature_engineering.py
+│   ├── graph_builder.py
+│   ├── gnn_model.py
+│   ├── concept_drift.py
+│   ├── pattern_memory.py
+│   ├── q_learning_controller.py
+│   ├── adaptive_regression.py
+│   ├── dashboard.py
+│   ├── online_learning.py
+│   ├── evaluation.py
+│   └── visualization.py
+│
+├── models/
+│   ├── gnn/
+│   ├── reinforcement_learning/
+│   └── regression/
+│
+├── artifacts/
+│   ├── graphs/
+│   ├── embeddings/
+│   ├── pattern_memory/
+│   ├── scalers/
+│   └── encoders/
+│
+├── results/
+│   ├── metrics/
+│   ├── predictions/
+│   ├── plots/
+│   └── experiments/
+│
+├── configs/
+└── tests/
+```
+
+The graph checkpoint is stored in `models/gnn/`, the Q-table in `models/reinforcement_learning/`, and the preprocessing bundle in `artifacts/scalers/`. Saved summaries, predictions, plots, and experiment traces are grouped under `results/`.
+
+---
+
+## Installation
+
+### Prerequisites
+
+- Python 3.10 or newer
+- pip
+- Git
+- JupyterLab or Jupyter Notebook (optional, for running experiments)
+
+### 1. Clone the Repository
+
+```bash
+git clone <repository-url>
+cd DAR_Project
+```
+
+Replace `<repository-url>` with the URL of your Git repository.
+
+### 2. Create a Virtual Environment
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
 
 ```bash
 python -m venv .venv
-
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-# macOS/Linux
 source .venv/bin/activate
-
-python -m pip install -r requirements.txt
 ```
 
-The checked-in CSV is the original 50,000-row dataset. It is not regenerated during setup.
+### 3. Install Dependencies
 
-## Gradio results dashboard
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
 
-The dashboard compares saved traditional and online baseline predictions with the full DAR result and its ablations on the same test split.
+The checked-in CSV is the original 50,000-row dataset and is not regenerated during setup.
 
-It includes:
+---
 
-- RMSE leaderboard.
-- Side-by-side metric tables.
+## Running the Dashboard
+
+The project includes a Gradio dashboard for exploring saved experimental results.
+
+Dashboard features include:
+
+- RMSE model leaderboard.
+- Side-by-side evaluation metric tables.
 - Interactive actual-versus-predicted charts.
 - Per-series selection.
 - Daily error trends.
-- Light/dark display mode.
+- Light and dark display modes.
 
-The dashboard reads saved files and does not train or modify models.
-
-Start it from the project root:
+Start the dashboard from the project root:
 
 ```bash
 python app.py
 ```
 
-Open the local URL printed by Gradio.
+Open the local URL printed by Gradio in your browser.
 
-## Run notebooks
+> The dashboard reads saved files and does not train or modify models.
 
-Launch Jupyter from the project root so relative paths resolve correctly:
+---
+
+## Running the Notebooks
+
+Launch JupyterLab from the project root so relative paths resolve correctly:
 
 ```bash
 jupyter lab
 ```
 
-Run notebooks in sequence because later experiments load outputs from earlier stages.
+Run the notebooks in sequence because later experiments load outputs from earlier stages.
 
 | Notebook | Description |
 |---|---|
@@ -422,11 +487,11 @@ Run notebooks in sequence because later experiments load outputs from earlier st
 | `06_adaptive_regression.ipynb` | Adaptive regression evaluation. |
 | `07_complete_dar_experiments.ipynb` | Full DAR and ablation experiments. |
 
-The notebooks import shared routines from `src/`. Each notebook detects whether it was launched from the project root or from `notebooks/`, adds the project root to `sys.path`, and resolves the dataset, artifacts, and results from that root.
+The notebooks import shared routines from `src/`. Existing notebook explanations and outputs are retained; running a notebook may refresh files it already writes.
 
-Existing notebook explanations and outputs are retained. Running a notebook may refresh files it already writes.
+---
 
-## Import modules
+## Using the Python Modules
 
 Run Python from the project root to import the project package:
 
@@ -441,9 +506,11 @@ from src.evaluation import compute_metrics
 
 Precomputed lag and rolling columns are part of the checked-in CSV. `src.feature_engineering` identifies these columns and selects model inputs; it does not regenerate the dataset.
 
-## Tests
+---
 
-Run the unit suite from the project root:
+## Testing
+
+Run the unit test suite from the project root:
 
 ```bash
 python -m pytest
@@ -456,42 +523,58 @@ Tests cover:
 - Q-learning action selection.
 - Pattern priors.
 - Adaptive prediction and update.
-- GNN state save/load.
+- GNN state save and load.
 
-## Research protocol and saved results
+---
 
-The experiment split is chronological per series (70% train, 15% validation, 15% test). DAR uses prequential prediction on the test stream.
+## Limitations and Future Work
 
-Saved summary files include the original experiment metrics and ablations. See:
+The current experiments highlight several areas for further research.
 
-- `results/metrics/`
-- `results/predictions/`
-- `results/plots/`
-- `results/experiments/`
+### Current Limitations
 
-The presentation reports 7,500 test rows, Gradient Boosting RMSE of approximately 18.84, and full DAR RMSE of approximately 33.32.
+- Full DAR does not outperform the best reported traditional regression baseline.
+- The controller, pattern model, and GNN require further optimization as a combined system.
+- Sudden decrease and drift-related patterns remain challenging.
+- The reported GNN training-node accuracy does not establish generalization to unseen series.
+- The controller was trained using test-period errors, introducing test-data leakage and limiting the validity of the full DAR test result as an unbiased final evaluation.
 
-For reproducibility, use the notebooks in sequence and retain the same chronological split when comparing model variants.
+### Future Improvements
+
+1. Train and tune the Q-learning controller using training and validation data, not test-period errors.
+2. Review and redesign the controller reward function.
+3. Add safeguards to prevent harmful model switching.
+4. Evaluate GNN embeddings on genuinely unseen series or a suitable held-out setup.
+5. Re-run the final test evaluation after all model and controller decisions are fixed.
+6. Investigate why individual components and their combination behave differently across pattern types.
 
 ---
 
 ## Technologies
 
-- **Python** — Core implementation and experiment execution.
+- **Python** — Core implementation.
 - **Pandas / NumPy** — Dataset processing and numerical operations.
 - **Scikit-learn** — Regression baselines, preprocessing, and evaluation.
 - **GraphSAGE** — Learning representations from the graph of related sales series.
-- **Q-learning** — Selecting model adaptation actions.
+- **Q-Learning** — Selecting model adaptation actions.
 - **Jupyter Notebook** — Experiment development and documentation.
 - **Gradio** — Interactive results dashboard.
-- **Matplotlib / visualization tools** — Exploratory analysis and result visualization.
+- **Matplotlib** — Exploratory analysis and result visualization.
+- **Pytest** — Unit testing.
 
 Refer to `requirements.txt` for the project's exact Python dependencies.
 
-## Acknowledgement
+---
+
+## Acknowledgements
 
 This project was developed as a semester research project to explore adaptive learning, graph-based representation learning, and reinforcement learning for multi-series sales forecasting.
 
+We would like to acknowledge our project supervisor, **Mr. Muzammil ur Rehman**, for his guidance and support throughout the project.
+
 ---
 
-**Note:** Replace the bracketed project member, supervisor, institution, and semester fields with the confirmed academic details before submitting or publishing the repository.
+<p align="center">
+  <strong>Dynamic Adaptive Regression (DAR)</strong><br>
+  Adaptive Learning for Changing Retail Demand
+</p>
