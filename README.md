@@ -1,13 +1,10 @@
 # Dynamic Adaptive Regression (DAR)
 ### An Adaptive Regression System for Sales Forecasting
 
-<p align="center">
-  <strong>Robotics Semester Project · Machine Learning · Graph Neural Networks · Reinforcement Learning</strong>
-</p>
+**Robotics Semester Project · Machine Learning · Graph Neural Networks · Reinforcement Learning**
 
-<p align="center">
-  A research-oriented sales forecasting system that combines adaptive regression, pattern memory, GraphSAGE-based graph learning, and a Q-learning controller to study how forecasting models respond to changing retail demand.
-</p>
+A research-oriented sales forecasting system that combines adaptive regression, pattern memory, GraphSAGE-based graph learning, and a Q-learning controller to study how forecasting models respond to changing retail demand.
+
 
 ---
 
@@ -574,7 +571,8 @@ We would like to acknowledge our project supervisor, **Mr. Muzammil ur Rehman**,
 
 ---
 
-<p align="center">
-  <strong>Dynamic Adaptive Regression (DAR)</strong><br>
-  Adaptive Learning for Changing Retail Demand
-</p>
+
+**Dynamic Adaptive Regression (DAR)**
+
+Adaptive Learning for Changing Retail Demand
+
