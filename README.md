@@ -89,8 +89,6 @@ This project was developed collaboratively by six students from the Department o
 | 5 | Abdul Hadi | f23barin1m01xxx | GraphSAGE research and graph component testing. |
 | 6 | Muhammad Hanzla | f23barin1m01089 | Q-learning research, experiment analysis, and documentation. |
 
-> **Before publishing:** Replace the masked registration numbers (`xxx`) with the confirmed registration numbers.
-
 ---
 
 ## System Architecture
